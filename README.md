@@ -24,3 +24,11 @@ Versi awal ini menyimpan data di browser/perangkat yang digunakan. Data belum te
 - `src/App.jsx` — antarmuka dan alur aplikasi
 - `src/styles.css` — desain responsif
 - `src/main.jsx` — entry point React
+
+## Publikasi melalui GitHub Pages
+Workflow otomatis sudah disiapkan. Di GitHub buka **Settings → Pages**, lalu pada **Build and deployment → Source** pilih **GitHub Actions**. Setelah itu setiap push ke branch `main` akan membangun dan menerbitkan aplikasi.
+
+Alamat Pages yang diharapkan:
+`https://hape27.github.io/NEW-SISTEM-INFORMASI-PELAPORAN-RUJUKAN-/`
+
+Penerbitan pertama membutuhkan beberapa menit dan dapat dipantau melalui tab **Actions** di repository.
