@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 700">
+<defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a6"/><stop offset=".45" stop-color="#d9a52e"/><stop offset="1" stop-color="#9b6810"/></linearGradient><linearGradient id="navy" x2="0" y2="1"><stop stop-color="#123e69"/><stop offset="1" stop-color="#061a35"/></linearGradient></defs>
+<path d="M300 15 565 115 565 405 Q555 560 300 685 Q45 560 35 405 L35 115Z" fill="url(#gold)" stroke="#80540b" stroke-width="5"/>
+<path d="M300 31 548 125 548 401 Q538 545 300 661 Q62 545 52 401 L52 125Z" fill="url(#navy)" stroke="#fff0a6" stroke-width="7"/>
+<path d="M300 55 526 140 526 397 Q515 526 300 634 Q85 526 74 397 L74 140Z" fill="none" stroke="url(#gold)" stroke-width="4"/>
+<text x="300" y="190" fill="#ffe39a" stroke="#6e4b0b" stroke-width="2" paint-order="stroke" font-family="Georgia,serif" font-size="65" font-weight="bold" text-anchor="middle" letter-spacing="1">WATKESREHAB</text>
+<path d="M105 218 Q300 160 495 218" fill="none" stroke="url(#gold)" stroke-width="5"/>
+<path d="M300 205 311 226 335 230 317 246 321 270 300 258 279 270 283 246 265 230 289 226Z" fill="url(#gold)"/>
+<g fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round">
+<path d="M265 520 Q145 450 120 310 M335 520 Q455 450 480 310"/>
+</g>
+<g fill="#e9bd59" stroke="#8c6418" stroke-width="2">
+<ellipse cx="156" cy="378" rx="16" ry="43" transform="rotate(-32 156 378)"/><ellipse cx="137" cy="420" rx="16" ry="43" transform="rotate(-55 137 420)"/><ellipse cx="183" cy="455" rx="16" ry="43" transform="rotate(-65 183 455)"/><ellipse cx="222" cy="486" rx="16" ry="43" transform="rotate(-65 222 486)"/><ellipse cx="444" cy="378" rx="16" ry="43" transform="rotate(32 444 378)"/><ellipse cx="463" cy="420" rx="16" ry="43" transform="rotate(55 463 420)"/><ellipse cx="417" cy="455" rx="16" ry="43" transform="rotate(65 417 455)"/><ellipse cx="378" cy="486" rx="16" ry="43" transform="rotate(65 378 486)"/>
+</g>
+<g fill="#0b7b58" stroke="#064c3a" stroke-width="3"><path d="M300 325 Q220 260 190 365 Q240 345 260 410 Q270 350 300 325Z"/><path d="M300 325 Q380 260 410 365 Q360 345 340 410 Q330 350 300 325Z"/></g>
+<path d="M300 290 V535" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/><circle cx="300" cy="282" r="20" fill="url(#gold)" stroke="#8c6418" stroke-width="3"/>
+<path d="M300 310 C230 330 250 390 315 405 C385 420 370 470 300 480 C245 490 265 530 300 540" fill="none" stroke="#fff8e8" stroke-width="19" stroke-linecap="round"/>
+<path d="M300 550 Q255 585 220 555 Q245 545 260 525 Q275 550 300 550 Q325 550 340 525 Q355 545 380 555 Q345 585 300 550Z" fill="#fff8e8" stroke="url(#gold)" stroke-width="4"/>
+<g fill="#fff8e8" stroke="url(#gold)" stroke-width="4"><path d="M300 550 Q250 495 235 540 Q260 585 300 590 Q340 585 365 540 Q350 495 300 550Z"/><path d="M300 550 Q205 525 195 570 Q245 610 300 590 Q355 610 405 570 Q395 525 300 550Z"/><path d="M300 550 Q280 600 300 620 Q320 600 300 550Z"/></g>
+<text x="300" y="620" fill="#ffe39a" font-family="Arial,sans-serif" font-size="18" font-weight="bold" text-anchor="middle" letter-spacing="3">WATKESREHAB BANTEN</text>
+</svg>
