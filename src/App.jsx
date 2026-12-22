@@ -32,7 +32,7 @@ function csvParse(text) {
   const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
   if (!lines.length) return [];
   const parseLine = line => { const out=[]; let v='',q=false; for(let i=0;i<line.length;i++){const c=line[i]; if(c==='"'&&line[i+1]==='"'){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){out.push(v);v='';}else v+=c;}out.push(v);return out; };
-  const headers=parseLine(lines[0]).map(x=>x.trim().toLowerCase());
+  const aliases={'bulan laporan':'month','nama upt':'upt','jumlah rujukan':'count','nama wbp atau pasien':'patient','nomor register':'register','perkara atau pasal':'caseinfo','jenis kelamin':'sex','usia':'age','status hukum':'legal','diagnosis':'diagnosis','tanggal rujukan':'date','wilayah rujukan':'territory','jenis rujukan':'type','rumah sakit rujukan':'hospital','nomor surat rujukan':'letter','tautan dokumen':'link','status pelayanan':'status','keterangan':'notes'};const headers=parseLine(lines[0]).map(x=>{const h=x.trim().toLowerCase();return aliases[h]||h;});
   return lines.slice(1).map(line=>{const vals=parseLine(line);const o={};headers.forEach((h,i)=>o[h]=vals[i]||'');return o;});
 }
 function Field({label,children,wide=false,required=false}) { return <label className={'field '+(wide?'wide':'')}><span>{label}{required&&<b className="req"> *</b>}</span>{children}</label>; }
