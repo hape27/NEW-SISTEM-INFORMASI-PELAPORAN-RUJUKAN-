@@ -46,8 +46,8 @@ function App(){
  function excelDate(value){
   if(value instanceof Date&&!Number.isNaN(value.getTime()))return value.toISOString().slice(0,10);
   if(typeof value==='number'){const d=XLSX.SSF.parse_date_code(value);if(d)return String(d.y).padStart(4,'0')+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0');}
-  const s=String(value||'').trim();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return s;
-  const m=s.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  const s=String(value||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;
+  const m=s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
   const d=new Date(s);return Number.isNaN(d.getTime())?'':d.toISOString().slice(0,10);
  }
  async function importExcelFile(event){
