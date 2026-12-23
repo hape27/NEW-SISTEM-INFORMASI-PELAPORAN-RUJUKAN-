@@ -62,7 +62,7 @@ function App(){
   const key=referralIdentity(candidate);
   return existing.find(item=>referralIdentity(item)===key)||null;
  }
- function editPendingPatient(r){setDraft({...EMPTY,...r,patient_name:r.patient||r.patient_name||'',referral_date:r.date||r.referral_date||'',service_type:r.status||r.service_type||'Rawat Jalan',return_status:r.returnStatus||r.return_status||'Masih di RS',return_date:r.returnDate||r.return_date||'',hospital_name:r.hospital||r.hospital_name||''});setEditingPendingId(r._draftId);window.scrollTo({top:0,behavior:'smooth'});showNotice('Draf pasien dibuka untuk diperbaiki.');}
+ function editPendingPatient(r){setDraft({...EMPTY,...r,patient_name:r.patient||r.patient_name||'',referral_date:r.date||r.referral_date||'',service_type:r.status||r.service_type||'Rawat Jalan',return_status:r.returnStatus??r.return_status??'',return_date:r.returnDate||r.return_date||'',hospital_name:r.hospital||r.hospital_name||''});setEditingPendingId(r._draftId);window.scrollTo({top:0,behavior:'smooth'});showNotice('Draf pasien dibuka untuk diperbaiki.');}
  function updatePendingPatient(){if(!validDraft(draft)){showNotice('Lengkapi nama pasien, diagnosis, rumah sakit, tanggal rujukan'+(kanwil?', dan UPT.':'.'));return;}setPendingPatients(list=>list.map(r=>r._draftId===editingPendingId?{...draftToRow(draft),_draftId:editingPendingId}:r));setEditingPendingId(null);setDraft({...EMPTY,referral_date:new Date().toISOString().slice(0,10)});showNotice('Perubahan draf pasien berhasil diperbarui. Silakan tekan Simpan untuk menyimpan seluruh pasien.');}
  function addPatientToBatch(){
   if(!validDraft(draft)){showNotice('Lengkapi nama pasien, diagnosis, rumah sakit, tanggal rujukan'+ (kanwil?', dan UPT.':'.'));return;}
