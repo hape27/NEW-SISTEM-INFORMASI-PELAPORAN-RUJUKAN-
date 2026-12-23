@@ -241,3 +241,14 @@
 .notification-copy span{font-size:10px;color:#81909e;line-height:1.5}
 .notification-item .btn{flex:0 0 auto}
 @media(max-width:700px){.notification-btn{min-width:38px;padding:0 9px!important}.notification-btn>span{display:none}.notification-item{align-items:flex-start;gap:9px;padding:12px}.notification-item .btn{align-self:center}.notification-copy span{font-size:9px}}
+
+
+/* Pengelolaan akun Petugas UPT */
+.account-create-form{padding:16px 0 20px;border-bottom:1px solid #e9eef3}
+.account-create-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+.status-pill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.status-pill.success{background:#e9f6ef;color:#24734a}
+.status-pill.muted{background:#f0f2f4;color:#687582}
+.btn.danger{background:#fff5f5;color:#a94343;border:1px solid #efd6d6}
+.btn.danger:hover{background:#fceaea}
+@media(max-width:720px){.account-create-form .form-grid{grid-template-columns:1fr}}
