@@ -110,3 +110,15 @@
 .nav-item:focus-visible,.icon-btn:focus-visible,.btn:focus-visible{outline:3px solid #80b5d8;outline-offset:2px}
 @media(max-width:760px){.nav-item{min-height:43px}.icon-btn{height:36px;width:36px}}
 @media print{.icon-btn{display:none!important}}
+
+
+/* Filter rekapitulasi UPT */
+.recap-filters{display:grid;grid-template-columns:minmax(180px,1fr) minmax(220px,1.25fr) minmax(170px,.9fr) auto;align-items:end;gap:12px;padding:15px;background:#f7f9fb;border:1px solid #e8eef3;border-radius:10px;margin:0 0 22px}
+.recap-filters .field{margin:0}
+.recap-filters .field>span{font-size:10px;color:#607589;font-weight:700}
+.recap-filters .field input,.recap-filters .field select{height:39px}
+.recap-reset{height:39px}
+.recap-result-head{margin-top:8px}
+@media(max-width:900px){.recap-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.recap-reset{width:100%}}
+@media(max-width:520px){.recap-filters{grid-template-columns:1fr;gap:10px}.recap-reset{width:100%}}
+@media print{.recap-filters{display:none!important}}
