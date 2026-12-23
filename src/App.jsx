@@ -42,9 +42,37 @@ function App(){
  function reset(){setDraft(EMPTY);setEditing(null);}
  function draftToRow(d){return {...d,patient:d.patient_name,date:d.referral_date,status:d.service_type,returnStatus:d.return_status,returnDate:d.return_date,upt:kanwil?(d.upt||''):(profile.upt_name||''),link:d.link||'',letter:d.letter||''};}
  function validDraft(d){return !!(d.patient_name?.trim()&&d.diagnosis?.trim()&&d.hospital_name?.trim()&&d.referral_date&&(!kanwil||d.upt));}
- function addPatientToBatch(){if(!validDraft(draft)){showNotice('Lengkapi nama pasien, diagnosis, rumah sakit, tanggal rujukan'+ (kanwil?', dan UPT.':'.'));return;}setPendingPatients(list=>[...list,{...draftToRow(draft),_draftId:crypto.randomUUID()}]);setDraft({...EMPTY,referral_date:new Date().toISOString().slice(0,10)});showNotice('Pasien ditambahkan ke daftar sesi. Tambahkan pasien lain atau simpan semua.');}
+ function referralIdentity(r){
+  const p=r.payload||{};
+  const values=[r.upt??r.upt_name,r.patient??r.patient_name,r.date??r.referral_date,r.hospital??r.hospital_name,r.diagnosis,r.status??r.service_type,r.register??p.register];
+  return values.map(v=>String(v??'').normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase('id-ID')).join('|');
+ }
+ function findIdenticalReferral(candidate,existing){
+  const key=referralIdentity(candidate);
+  return existing.find(item=>referralIdentity(item)===key)||null;
+ }
+ function addPatientToBatch(){
+  if(!validDraft(draft)){showNotice('Lengkapi nama pasien, diagnosis, rumah sakit, tanggal rujukan'+ (kanwil?', dan UPT.':'.'));return;}
+  const candidate=draftToRow(draft);
+  const match=findIdenticalReferral(candidate,[...rows,...pendingPatients]);
+  if(match&&!window.confirm('PERINGATAN: Data rujukan yang identik sudah ditemukan.\\n\\nPasien: '+(match.patient||match.patient_name||candidate.patient)+'\\nTanggal: '+(match.date||match.referral_date||candidate.date)+'\\nRumah sakit: '+(match.hospital||match.hospital_name||candidate.hospital)+'\\nDiagnosis: '+(match.diagnosis||candidate.diagnosis)+'\\n\\nApakah Anda yakin ini merupakan kejadian rujukan lain dan ingin tetap menambahkannya?'))return;
+  setPendingPatients(list=>[...list,{...candidate,_draftId:crypto.randomUUID()}]);
+  setDraft({...EMPTY,referral_date:new Date().toISOString().slice(0,10)});
+  showNotice(match?'Data identik dikonfirmasi dan ditambahkan ke daftar sesi.':'Pasien ditambahkan ke daftar sesi. Tambahkan pasien lain atau simpan semua.');
+ }
  async function saveReferral(e){e.preventDefault();if(editing){if(!validDraft(draft)){showNotice('Lengkapi nama pasien, diagnosis, rumah sakit, tanggal rujukan, dan UPT.');return;}setBusy(true);const result=await supabase.from('referrals').update(toDb(draftToRow(draft),profile,session.user.id)).eq('id',editing).select().single();if(result.error)showNotice('Gagal menyimpan: '+result.error.message);else{showNotice('Perubahan rujukan tersimpan.');reset();setPage('data');await loadData();}setBusy(false);return;}addPatientToBatch();}
- async function saveAllPatients(){const all=[...pendingPatients];if(validDraft(draft))all.push(draftToRow(draft));if(!all.length){showNotice('Tambahkan minimal satu pasien ke daftar sebelum menyimpan.');return;}if(all.some(r=>!r.patient?.trim()||!r.diagnosis?.trim()||!r.hospital?.trim()||!r.date||!r.upt)){showNotice('Periksa kembali data pasien, tanggal, diagnosis, rumah sakit, dan UPT.');return;}setBusy(true);const payloads=all.map(r=>toDb(r,profile,session.user.id));const {error}=await supabase.from('referrals').insert(payloads);if(error)showNotice('Gagal menyimpan daftar pasien: '+error.message);else{showNotice(all.length+' pasien berhasil disimpan ke database.');setPendingPatients([]);reset();setPage('data');await loadData();}setBusy(false);}
+ async function saveAllPatients(){
+  const all=[...pendingPatients];
+  const hasCurrentDraft=validDraft(draft);
+  const currentDraft=hasCurrentDraft?draftToRow(draft):null;
+  if(currentDraft){
+   const match=findIdenticalReferral(currentDraft,[...rows,...pendingPatients]);
+   if(match&&!window.confirm('PERINGATAN: Data rujukan yang identik sudah tercatat/ada dalam daftar sesi.\\n\\nPasien: '+currentDraft.patient+'\\nTanggal: '+currentDraft.date+'\\nRumah sakit: '+currentDraft.hospital+'\\nDiagnosis: '+currentDraft.diagnosis+'\\n\\nTetap simpan sebagai kejadian rujukan lain?'))return;
+   all.push(currentDraft);
+  }
+  if(!all.length){showNotice('Tambahkan minimal satu pasien ke daftar sebelum menyimpan.');return;}
+  if(all.some(r=>!r.patient?.trim()||!r.diagnosis?.trim()||!r.hospital?.trim()||!r.date||!r.upt)){showNotice('Periksa kembali data pasien, tanggal, diagnosis, rumah sakit, dan UPT.');return;}
+  setBusy(true);const payloads=all.map(r=>toDb(r,profile,session.user.id));const {error}=await supabase.from('referrals').insert(payloads);if(error)showNotice('Gagal menyimpan daftar pasien: '+error.message);else{showNotice(all.length+' pasien berhasil disimpan ke database.');setPendingPatients([]);reset();setPage('data');await loadData();}setBusy(false);}
  async function addUpt(){const name=newUpt.trim();if(!name)return;if(uptList.some(x=>x.toLowerCase()===name.toLowerCase())){showNotice('Nama UPT sudah terdaftar.');return;}setBusy(true);const {error}=await supabase.from('upt_units').insert({name});if(error)showNotice('Gagal menambah UPT: '+error.message);else{setUptList(xs=>[...xs,name].sort((a,b)=>a.localeCompare(b,'id')));setNewUpt('');showNotice('UPT berhasil ditambahkan.');}setBusy(false);}
  async function removeUpt(name){if(rows.some(r=>r.upt===name)){if(!window.confirm('UPT ini masih memiliki riwayat rujukan. Nonaktifkan dari pilihan UPT tanpa menghapus riwayat?'))return;}else if(!window.confirm('Nonaktifkan UPT '+name+' dari daftar?'))return;setBusy(true);const {error}=await supabase.from('upt_units').update({active:false,updated_at:new Date().toISOString()}).eq('name',name);if(error)showNotice('Gagal menonaktifkan UPT: '+error.message);else{setUptList(xs=>xs.filter(x=>x!==name));showNotice('UPT dinonaktifkan. Riwayat rujukan lama tetap tersimpan.');}setBusy(false);}
  function editReferral(r){setDraft({...EMPTY,...r,patient_name:r.patient,referral_date:r.date,service_type:r.status,return_status:r.returnStatus,return_date:r.returnDate||'',hospital_name:r.hospital||''});setEditing(r.id);setPage('input');}
@@ -85,7 +113,6 @@ function App(){
    const norm=k=>String(k??'').replace(/^\\uFEFF/,'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
    const normalized=records.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[norm(k),v])));
    const get=(r,...keys)=>{for(const k of keys){const v=r[norm(k)];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';};
-   const seen=new Set(rows.map(r=>[r.upt,r.patient,r.date,r.register||''].join('|').toLowerCase()));
    let skipped=0;
    const payloads=normalized.map(r=>{
     const upt=kanwil?String(get(r,'Nama UPT','UPT','Unit Pelaksana Teknis')).trim():String(profile?.upt_name||'').trim();
@@ -93,18 +120,20 @@ function App(){
     const date=excelDate(get(r,'Tanggal Rujukan','Tanggal','Tanggal Rujukan Pasien'));
     if(!upt||!patient||!date){skipped++;return null;}
     const register=String(get(r,'Nomor Register','No Register','Register')).trim();
-    const uniqueKey=[upt,patient,date,register].join('|').toLowerCase();
-    if(seen.has(uniqueKey)){skipped++;return null;}seen.add(uniqueKey);
     const returnText=String(get(r,'Status Keberadaan Pasien','Status Keberadaan','Status Pasien')).toLowerCase();
     const returnStatus=returnText.includes('meninggal')?'Meninggal Dunia':returnText.includes('kembali')?'Sudah kembali ke UPT':'Masih di RS';
     const serviceText=String(get(r,'Status Pelayanan','Jenis Pelayanan')).toLowerCase();
     return {created_by:session.user.id,upt_name:upt,patient_name:patient,referral_date:date,service_type:serviceText.includes('inap')?'Rawat Inap':'Rawat Jalan',return_status:returnStatus,return_date:excelDate(get(r,'Tanggal Kembali','Tanggal Kembali ke UPT'))||null,hospital_name:String(get(r,'Rumah Sakit Rujukan','Rumah Sakit','RS Rujukan')).trim()||null,diagnosis:String(get(r,'Diagnosis','Diagnosa')).trim()||null,payload:{source:'excel_import',source_file:file.name,register,caseInfo:String(get(r,'Perkara / Pasal','Perkara atau Pasal','Perkara','Pasal')),sex:String(get(r,'Jenis Kelamin','JK')),age:String(get(r,'Usia','Umur')),legal:String(get(r,'Status Hukum','Status WBP')),territory:String(get(r,'Wilayah Rujukan','Wilayah')),referral_type:String(get(r,'Jenis Rujukan')),letter:String(get(r,'Nomor Surat Laporan','Nomor Surat Rujukan','Nomor Surat')),link:String(get(r,'Link Laporan','Tautan Dokumen','Link Dokumen')),notes:String(get(r,'Keterangan','Catatan'))}};
    }).filter(Boolean);
-   if(!payloads.length){showNotice('Tidak ada data yang dapat diimpor. Periksa kolom wajib: Nama WBP / Pasien, Tanggal Rujukan'+(kanwil ? ', dan Nama UPT.' : '')+' Baris kosong atau duplikat dilewati: '+skipped+'.');return;}
+   if(!payloads.length){showNotice('Tidak ada data yang dapat diimpor. Periksa kolom wajib: Nama WBP / Pasien, Tanggal Rujukan'+(kanwil ? ', dan Nama UPT.' : '')+' Baris kosong/tidak valid dilewati: '+skipped+'.');return;}
+   const seenKeys=new Set(rows.map(referralIdentity));
+   let duplicateCount=0;
+   payloads.forEach(item=>{const key=referralIdentity(item);if(seenKeys.has(key))duplicateCount++;seenKeys.add(key);});
+   if(duplicateCount&&!window.confirm('PERINGATAN IMPOR: Ditemukan '+duplicateCount+' baris yang identik dengan data tersimpan atau baris lain dalam file Excel.\\n\\nData identik tidak akan dilewati otomatis. Jika Anda yakin baris tersebut merupakan kejadian rujukan yang sah, pilih OK untuk tetap mengimpor seluruh data. Pilih Batal untuk membatalkan impor.')){showNotice('Impor dibatalkan. Tidak ada data dari file ini yang disimpan.');return;}
    const {error}=await supabase.from('referrals').insert(payloads);
    if(error){showNotice('Impor gagal ('+error.code+'): '+error.message);return;}
    await loadData();
-   showNotice('Impor berhasil: '+payloads.length+' pasien. Baris kosong/duplikat dilewati: '+skipped+'.');
+   showNotice('Impor berhasil: '+payloads.length+' pasien. Baris kosong/tidak valid dilewati: '+skipped+'. Data identik yang dikonfirmasi tetap disimpan: '+duplicateCount+'.');
   }catch(err){showNotice('Impor gagal: '+(err?.message||'File tidak dapat dibaca')+'. Gunakan template aplikasi (.xlsx) atau CSV dengan baris pertama sebagai judul kolom.');}
   finally{setBusy(false);event.target.value='';}
  }
