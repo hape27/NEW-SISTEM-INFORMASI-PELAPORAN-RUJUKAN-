@@ -122,3 +122,11 @@
 @media(max-width:900px){.recap-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.recap-reset{width:100%}}
 @media(max-width:520px){.recap-filters{grid-template-columns:1fr;gap:10px}.recap-reset{width:100%}}
 @media print{.recap-filters{display:none!important}}
+
+
+/* Indikator visual saat data sedang disegarkan */
+.refresh-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:112px;transition:opacity .18s,background .18s}
+.refresh-btn:disabled{opacity:.72;cursor:wait;transform:none;filter:none}
+.refresh-icon-spin{animation:refresh-spin .85s linear infinite;transform-origin:center}
+@keyframes refresh-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.refresh-icon-spin{animation-duration:2.5s}}
