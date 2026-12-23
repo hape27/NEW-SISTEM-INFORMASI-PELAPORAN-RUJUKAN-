@@ -91,3 +91,22 @@
   .login-card>p{font-size:10px;letter-spacing:2.4px}
   .login-card input{height:47px;font-size:14px}
 }
+
+
+/* Penyempurnaan ikon navigasi dan tombol aksi */
+.nav-item{display:flex;align-items:center;gap:12px;text-align:left;padding:0 13px}
+.nav-item svg{flex:0 0 18px;opacity:.82;transition:transform .18s,opacity .18s}
+.nav-item span{min-width:0}
+.nav-item:hover svg{opacity:1;transform:translateX(2px)}
+.nav-item.active svg{opacity:1}
+.row-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.icon-btn{height:34px;width:34px;border-radius:9px;display:inline-grid;place-items:center;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.icon-btn:hover{transform:translateY(-1px);background:#edf4fa;border-color:#cbddeb;color:#245f8c}
+.icon-btn.edit{color:#286b9d;background:#edf5fb;border-color:#d8e8f4}
+.icon-btn.edit:hover{background:#dcecf8;border-color:#b8d4e8}
+.icon-btn.danger{color:#bd5656;background:#fff3f1;border-color:#f1d8d4}
+.icon-btn.danger:hover{background:#ffe5e1;border-color:#e9bdb6;color:#a83d3d}
+.icon-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.nav-item:focus-visible,.icon-btn:focus-visible,.btn:focus-visible{outline:3px solid #80b5d8;outline-offset:2px}
+@media(max-width:760px){.nav-item{min-height:43px}.icon-btn{height:36px;width:36px}}
+@media print{.icon-btn{display:none!important}}
