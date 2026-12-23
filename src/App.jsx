@@ -65,9 +65,15 @@ function App(){
   try{
    const buffer=await file.arrayBuffer();
    const isCsv=file.name.toLowerCase().endsWith('.csv');
-   let delimiter=',';
-   if(isCsv){const preview=new TextDecoder('utf-8').decode(buffer.slice(0,8192));const firstLine=preview.split(/\\r?\\n/).find(x=>x.trim())||'';delimiter=(firstLine.split(';').length>firstLine.split(',').length)?';':',';}
-   const wb=XLSX.read(buffer,{type:'array',cellDates:true,raw:true,FS:delimiter});
+   let wb;
+   if(isCsv){
+    const csvText=new TextDecoder('utf-8').decode(buffer);
+    const firstLine=csvText.split(/\\r?\\n/).find(x=>x.trim())||'';
+    const delimiter=(firstLine.split(';').length>firstLine.split(',').length)?';':',';
+    wb=XLSX.read(csvText,{type:'string',raw:true,FS:delimiter});
+   }else{
+    wb=XLSX.read(buffer,{type:'array',cellDates:true,raw:true});
+   }
    const ws=wb.Sheets[wb.SheetNames[0]];
    if(!ws)throw new Error('Lembar kerja pertama tidak ditemukan.');
    const records=XLSX.utils.sheet_to_json(ws,{defval:'',raw:true});
