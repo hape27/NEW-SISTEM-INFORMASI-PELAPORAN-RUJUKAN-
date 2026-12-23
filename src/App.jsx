@@ -39,7 +39,7 @@ function App(){
  async function loadManagedAccounts(){
   if(!kanwil)return;
   setAccountLoading(true);
-  const {data,error}=await supabase.from('profiles').select('id,full_name,email,upt_name,active,created_at').eq('role','upt_user').order('full_name');
+  const {data,error}=await supabase.from('profiles').select('id,full_name,email,upt_name,active,created_at').eq('role','upt_operator').order('full_name');
   if(error)showNotice('Daftar akun gagal dimuat: '+error.message);else setManagedAccounts(data||[]);
   setAccountLoading(false);
  }
