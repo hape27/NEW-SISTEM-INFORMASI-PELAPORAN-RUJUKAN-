@@ -64,7 +64,8 @@ export default function App() {
   const complete = r => Boolean(r.letter?.trim() && validLink(r.link));
   const total = rows.length, emergency=rows.filter(r=>r.type==='Rujukan Darurat').length, planned=rows.filter(r=>r.type==='Rujukan Terencana').length, inpatient=rows.filter(r=>r.status==='Rawat Inap').length, outpatient=rows.filter(r=>r.status==='Rawat Jalan').length;
   const completeCount=rows.filter(complete).length;
-  const availableYears=[...new Set([...rows.map(r=>(r.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)),String(new Date().getFullYear())])].sort((a,b)=>b.localeCompare(a));
+  const currentYear=new Date().getFullYear();
+  const availableYears=Array.from({length:currentYear-1999},(_,i)=>String(currentYear-i));
   const monthNumber=m=>String(MONTHS.indexOf(m)+1).padStart(2,'0');
   const calendarValue=yearFilter!=='Semua'&&monthFilter!=='Semua'?yearFilter+'-'+monthNumber(monthFilter):'';
   const filtered=useMemo(()=>rows.filter(r=>(yearFilter==='Semua'||(r.date||'').startsWith(yearFilter+'-'))&&(monthFilter==='Semua'||r.month===monthFilter)&&(uptFilter==='Semua'||r.upt===uptFilter)&&(docFilter==='Semua'||(docFilter==='Lengkap'?complete(r):!complete(r)))&&[r.patient,r.register,r.hospital,r.diagnosis,r.upt].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),[rows,yearFilter,monthFilter,uptFilter,docFilter,query]);
