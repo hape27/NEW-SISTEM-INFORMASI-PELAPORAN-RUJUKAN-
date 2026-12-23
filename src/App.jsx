@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import * as XLSX from 'xlsx-js-style';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import { Activity, AlertTriangle, BarChart3, Building2, CalendarDays, CheckCircle2, ClipboardList, FileCheck2, FileText, LogOut, Plus, Search, ShieldCheck, Upload, Download, RefreshCw, Check, X, Eye, Settings, Printer } from 'lucide-react';
 
@@ -122,7 +122,38 @@ function App(){
   if(oldDocs.length){const {error:docError}=await supabase.from('referral_documents').insert(oldDocs);if(docError)showNotice('Data rujukan berhasil dimigrasikan, tetapi sebagian tautan dokumen gagal dipindahkan: '+docError.message);}
   await loadData();showNotice((inserted||[]).length+' data rujukan lama berhasil dipindahkan ke database. Data lokal tetap disimpan sebagai cadangan.');setBusy(false);
  }
- function exportXlsx(){const data=rows.map(r=>({'Nama UPT':r.upt,'Nama WBP / Pasien':r.patient,'Nomor Register':r.register||'','Perkara / Pasal':r.caseInfo||'','Jenis Kelamin':r.sex||'','Usia':r.age||'','Status Hukum':r.legal||'','Tanggal Rujukan':r.date,'Diagnosis':r.diagnosis,'Rumah Sakit Rujukan':r.hospital,'Wilayah Rujukan':r.territory||'','Jenis Rujukan':r.referral_type||'','Status Pelayanan':r.status,'Status Keberadaan Pasien':r.returnStatus,'Tanggal Kembali':r.returnDate||'','Nomor Surat Laporan':r.letter||'','Link Laporan':r.link||'','Keterangan':r.notes||''}));const docs=documents.map(d=>{const r=rows.find(x=>x.id===d.referral_id)||{};return {'Nama UPT':r.upt||'','Nama Pasien':r.patient||'','Tanggal Rujukan':r.date||'','Jenis Dokumen':DOCS.find(x=>x[0]===d.category)?.[1]||d.category,'Tautan':d.drive_url||d.file_path||'','Nama Berkas':d.original_file_name||'','Status Dokumen':statusLabel(d.status),'Catatan Verifikasi':d.verification_note||''};});const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Data Rujukan');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(docs),'Dokumen Pendukung');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(uptList.map(u=>{const a=rows.filter(r=>r.upt===u);return {'Nama UPT':u,'Total Rujukan':a.length,'Rawat Jalan':a.filter(r=>r.status==='Rawat Jalan').length,'Rawat Inap':a.filter(r=>r.status==='Rawat Inap').length,'Rujukan Darurat':a.filter(r=>r.referral_type==='Rujukan Darurat').length,'Rujukan Terencana':a.filter(r=>r.referral_type==='Rujukan Terencana').length};})),'Rekapitulasi UPT');XLSX.writeFile(wb,'data-rujukan-watkesrehab.xlsx');}
+ function exportXlsx(){
+  const data=rows.map(r=>({'Nama UPT':r.upt,'Nama WBP / Pasien':r.patient,'Nomor Register':r.register||'','Perkara / Pasal':r.caseInfo||'','Jenis Kelamin':r.sex||'','Usia':r.age||'','Status Hukum':r.legal||'','Tanggal Rujukan':r.date,'Diagnosis':r.diagnosis,'Rumah Sakit Rujukan':r.hospital,'Wilayah Rujukan':r.territory||'','Jenis Rujukan':r.referral_type||'','Status Pelayanan':r.status,'Status Keberadaan Pasien':r.returnStatus,'Tanggal Kembali':r.returnDate||'','Nomor Surat Laporan':r.letter||'','Link Laporan':r.link||'','Keterangan':r.notes||''}));
+  const docs=documents.map(d=>{const r=rows.find(x=>x.id===d.referral_id)||{};return {'Nama UPT':r.upt||'','Nama Pasien':r.patient||'','Tanggal Rujukan':r.date||'','Jenis Dokumen':DOCS.find(x=>x[0]===d.category)?.[1]||d.category,'Tautan':d.drive_url||d.file_path||'','Nama Berkas':d.original_file_name||'','Status Dokumen':statusLabel(d.status),'Catatan Verifikasi':d.verification_note||''};});
+  const summary=uptList.map(u=>{const a=rows.filter(r=>r.upt===u);return {'Nama UPT':u,'Total Rujukan':a.length,'Rawat Jalan':a.filter(r=>r.status==='Rawat Jalan').length,'Rawat Inap':a.filter(r=>r.status==='Rawat Inap').length,'Rujukan Darurat':a.filter(r=>r.referral_type==='Rujukan Darurat').length,'Rujukan Terencana':a.filter(r=>r.referral_type==='Rujukan Terencana').length};});
+  const wb=XLSX.utils.book_new();
+  const border={top:{style:'thin',color:{rgb:'CBD5E1'}},bottom:{style:'thin',color:{rgb:'CBD5E1'}},left:{style:'thin',color:{rgb:'CBD5E1'}},right:{style:'thin',color:{rgb:'CBD5E1'}}};
+  const headerStyle={font:{name:'Arial',bold:true,color:{rgb:'FFFFFF'},sz:10},fill:{patternType:'solid',fgColor:{rgb:'174A70'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:{top:{style:'medium',color:{rgb:'123B5D'}},bottom:{style:'medium',color:{rgb:'123B5D'}},left:border.left,right:border.right}};
+  const bodyStyle={font:{name:'Arial',sz:10,color:{rgb:'1F2937'}},alignment:{vertical:'top',wrapText:true},border};
+  const makeSheet=(items,name,widths)=>{
+    const ws=XLSX.utils.json_to_sheet(items);
+    const range=XLSX.utils.decode_range(ws['!ref']||'A1:A1');
+    ws['!cols']=widths.map(w=>({wch:w}));
+    ws['!rows']=[{hpt:32},...Array.from({length:Math.max(0,range.e.r)},()=>({hpt:30}))];
+    for(let R=range.s.r;R<=range.e.r;R++)for(let C=range.s.c;C<=range.e.c;C++){
+      const addr=XLSX.utils.encode_cell({r:R,c:C});if(!ws[addr])continue;
+      ws[addr].s=R===0?headerStyle:bodyStyle;
+      if(R>0&&R%2===0)ws[addr].s={...bodyStyle,fill:{patternType:'solid',fgColor:{rgb:'F1F5F9'}}};
+      if(/Tanggal/.test(String(items[0]&&Object.keys(items[0])[C]||''))&&R>0)ws[addr].z='dd mmm yyyy';
+    }
+    ws['!autofilter']={ref:XLSX.utils.encode_range(range)};
+    ws['!freeze']={xSplit:0,ySplit:1,topLeftCell:'A2',activePane:'bottomLeft',state:'frozen'};
+    ws['!pageSetup']={orientation:'landscape',fitToWidth:1,fitToHeight:0,paperSize:9};
+    ws['!pageMargins']={left:0.25,right:0.25,top:0.5,bottom:0.5,header:0.2,footer:0.2};
+    ws['!sheetViews']=[{showGridLines:false}];
+    XLSX.utils.book_append_sheet(wb,ws,name);
+  };
+  makeSheet(data,'Data Rujukan',[28,30,18,22,13,10,17,16,38,30,18,20,17,25,16,28,34,32]);
+  makeSheet(docs,'Dokumen Pendukung',[28,30,16,30,42,28,22,36]);
+  makeSheet(summary,'Rekapitulasi UPT',[34,16,16,16,18,20]);
+  wb.Props={Title:'Laporan Data Rujukan WATKESREHAB BANTEN',Subject:'Rekapitulasi rujukan pasien',Author:'Kanwil Ditjenpas Banten',Company:'WATKESREHAB BANTEN'};
+  XLSX.writeFile(wb,'data-rujukan-watkesrehab.xlsx',{cellStyles:true});
+ }
  function downloadImportTemplate(){const sample=[{'Nama UPT':kanwil?(uptList[0]||''):(profile.upt_name||''),'Nama WBP / Pasien':'Contoh Nama Pasien','Nomor Register':'REG-001','Perkara / Pasal':'','Jenis Kelamin':'L','Usia':35,'Status Hukum':'Narapidana','Tanggal Rujukan':new Date().toISOString().slice(0,10),'Diagnosis':'Contoh diagnosis','Rumah Sakit Rujukan':'Nama Rumah Sakit','Wilayah Rujukan':'Dalam Kota','Jenis Rujukan':'Rujukan Terencana','Status Pelayanan':'Rawat Jalan','Status Keberadaan Pasien':'Masih di RS','Tanggal Kembali':'','Nomor Surat Laporan':'','Link Laporan':'','Keterangan':''}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sample),'Template Impor');XLSX.writeFile(wb,'template-impor-rujukan-watkesrehab.xlsx');}
  function exportCsv(){const data=rows.map(r=>({'Nama UPT':r.upt,'Nama WBP / Pasien':r.patient,'Nomor Register':r.register||'','Tanggal Rujukan':r.date,'Diagnosis':r.diagnosis,'Rumah Sakit Rujukan':r.hospital,'Status Pelayanan':r.status,'Status Keberadaan Pasien':r.returnStatus,'Tanggal Kembali':r.returnDate||'','Nomor Surat Laporan':r.letter||'','Link Laporan':r.link||''}));const ws=XLSX.utils.json_to_sheet(data);const csv=String.fromCharCode(0xFEFF)+XLSX.utils.sheet_to_csv(ws,{FS:';'});const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='data-rujukan-watkesrehab.csv';a.click();URL.revokeObjectURL(url);}
  const docsFor=id=>documents.filter(d=>d.referral_id===id);
