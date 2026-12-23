@@ -61,25 +61,41 @@ function App(){
  }
  async function importExcelFile(event){
   const file=event.target.files?.[0];if(!file)return;
+  setBusy(true);
   try{
-   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];const records=XLSX.utils.sheet_to_json(ws,{defval:''});
-   const normalized=records.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[String(k).trim().toLowerCase(),v])));
-   const get=(r,...keys)=>{for(const k of keys){const v=r[k.toLowerCase()];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';};
+   const buffer=await file.arrayBuffer();
+   const isCsv=file.name.toLowerCase().endsWith('.csv');
+   let delimiter=',';
+   if(isCsv){const preview=new TextDecoder('utf-8').decode(buffer.slice(0,8192));const firstLine=preview.split(/\\r?\\n/).find(x=>x.trim())||'';delimiter=(firstLine.split(';').length>firstLine.split(',').length)?';':',';}
+   const wb=XLSX.read(buffer,{type:'array',cellDates:true,raw:true,FS:delimiter});
+   const ws=wb.Sheets[wb.SheetNames[0]];
+   if(!ws)throw new Error('Lembar kerja pertama tidak ditemukan.');
+   const records=XLSX.utils.sheet_to_json(ws,{defval:'',raw:true});
+   if(!records.length)throw new Error('Tidak ada baris data. Pastikan baris pertama berisi judul kolom.');
+   const norm=k=>String(k??'').replace(/^\\uFEFF/,'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+   const normalized=records.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[norm(k),v])));
+   const get=(r,...keys)=>{for(const k of keys){const v=r[norm(k)];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';};
    const seen=new Set(rows.map(r=>[r.upt,r.patient,r.date,r.register||''].join('|').toLowerCase()));
+   let skipped=0;
    const payloads=normalized.map(r=>{
-    const upt=kanwil?String(get(r,'Nama UPT','UPT','Unit Pelaksana Teknis')).trim():profile.upt_name;
+    const upt=kanwil?String(get(r,'Nama UPT','UPT','Unit Pelaksana Teknis')).trim():String(profile?.upt_name||'').trim();
     const patient=String(get(r,'Nama WBP atau Pasien','Nama WBP / Pasien','Nama WBP/Pasien','Nama Pasien','WBP','Pasien')).trim();
     const date=excelDate(get(r,'Tanggal Rujukan','Tanggal','Tanggal Rujukan Pasien'));
-    const returnText=String(get(r,'Status keberadaan pasien','Status Keberadaan','Status Pasien')).toLowerCase();
-    const returnStatus=returnText.includes('meninggal')?'Meninggal Dunia':returnText.includes('kembali')?'Sudah kembali ke UPT':'Masih di RS';
-    if(!upt||!patient||!date)return null;
+    if(!upt||!patient||!date){skipped++;return null;}
     const register=String(get(r,'Nomor Register','No Register','Register')).trim();
-    const uniqueKey=[upt,patient,date,register].join('|').toLowerCase();if(seen.has(uniqueKey))return null;seen.add(uniqueKey);
-    return {created_by:session.user.id,upt_name:upt,patient_name:patient,referral_date:date,service_type:String(get(r,'Status Pelayanan','Jenis Pelayanan')).toLowerCase().includes('inap')?'Rawat Inap':'Rawat Jalan',return_status:returnStatus,return_date:excelDate(get(r,'Tanggal kembali','Tanggal Kembali ke UPT'))||null,hospital_name:String(get(r,'Rumah Sakit Rujukan','Rumah Sakit','RS Rujukan'))||null,diagnosis:String(get(r,'Diagnosis','Diagnosa'))||null,payload:{source:'excel_import',source_file:file.name,register,caseInfo:String(get(r,'Perkara atau Pasal','Perkara','Pasal')),sex:String(get(r,'Jenis Kelamin','JK')),age:String(get(r,'Usia','Umur')),legal:String(get(r,'Status Hukum','Status WBP')),territory:String(get(r,'Wilayah Rujukan','Wilayah')),referral_type:String(get(r,'Jenis Rujukan')),letter:String(get(r,'Nomor Surat Rujukan','Nomor Surat')),link:String(get(r,'Tautan Dokumen','Link Dokumen')),notes:String(get(r,'Keterangan','Catatan'))}};
+    const uniqueKey=[upt,patient,date,register].join('|').toLowerCase();
+    if(seen.has(uniqueKey)){skipped++;return null;}seen.add(uniqueKey);
+    const returnText=String(get(r,'Status Keberadaan Pasien','Status Keberadaan','Status Pasien')).toLowerCase();
+    const returnStatus=returnText.includes('meninggal')?'Meninggal Dunia':returnText.includes('kembali')?'Sudah kembali ke UPT':'Masih di RS';
+    const serviceText=String(get(r,'Status Pelayanan','Jenis Pelayanan')).toLowerCase();
+    return {created_by:session.user.id,upt_name:upt,patient_name:patient,referral_date:date,service_type:serviceText.includes('inap')?'Rawat Inap':'Rawat Jalan',return_status:returnStatus,return_date:excelDate(get(r,'Tanggal Kembali','Tanggal Kembali ke UPT'))||null,hospital_name:String(get(r,'Rumah Sakit Rujukan','Rumah Sakit','RS Rujukan')).trim()||null,diagnosis:String(get(r,'Diagnosis','Diagnosa')).trim()||null,payload:{source:'excel_import',source_file:file.name,register,caseInfo:String(get(r,'Perkara / Pasal','Perkara atau Pasal','Perkara','Pasal')),sex:String(get(r,'Jenis Kelamin','JK')),age:String(get(r,'Usia','Umur')),legal:String(get(r,'Status Hukum','Status WBP')),territory:String(get(r,'Wilayah Rujukan','Wilayah')),referral_type:String(get(r,'Jenis Rujukan')),letter:String(get(r,'Nomor Surat Laporan','Nomor Surat Rujukan','Nomor Surat')),link:String(get(r,'Link Laporan','Tautan Dokumen','Link Dokumen')),notes:String(get(r,'Keterangan','Catatan'))}};
    }).filter(Boolean);
-   if(!payloads.length){showNotice('Tidak ada data baru untuk diimpor. Periksa kolom wajib atau pastikan data belum pernah diimpor.');return;}
-   setBusy(true);const {error}=await supabase.from('referrals').insert(payloads);if(error)showNotice('Impor Excel gagal: '+error.message);else{await loadData();showNotice(payloads.length+' baris baru berhasil diimpor. Baris ganda atau tidak lengkap dilewati.');}
-  }catch(err){showNotice('File Excel tidak dapat dibaca. Pastikan format .xlsx, .xls, atau .csv.');}
+   if(!payloads.length){showNotice('Tidak ada data yang dapat diimpor. Periksa kolom wajib: Nama WBP / Pasien, Tanggal Rujukan'+(kanwil+', dan Nama UPT.':'')+' Baris kosong atau duplikat dilewati: '+skipped+'.');return;}
+   const {error}=await supabase.from('referrals').insert(payloads);
+   if(error){showNotice('Impor gagal ('+error.code+'): '+error.message);return;}
+   await loadData();
+   showNotice('Impor berhasil: '+payloads.length+' pasien. Baris kosong/duplikat dilewati: '+skipped+'.');
+  }catch(err){showNotice('Impor gagal: '+(err?.message||'File tidak dapat dibaca')+'. Gunakan template aplikasi (.xlsx) atau CSV dengan baris pertama sebagai judul kolom.');}
   finally{setBusy(false);event.target.value='';}
  }
  async function importLegacyData(){
