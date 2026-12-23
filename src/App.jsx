@@ -68,6 +68,8 @@ export default function App() {
   const monthNumber=m=>String(MONTHS.indexOf(m)+1).padStart(2,'0');
   const calendarValue=yearFilter!=='Semua'&&monthFilter!=='Semua'?yearFilter+'-'+monthNumber(monthFilter):'';
   const filtered=useMemo(()=>rows.filter(r=>(yearFilter==='Semua'||(r.date||'').startsWith(yearFilter+'-'))&&(monthFilter==='Semua'||r.month===monthFilter)&&(uptFilter==='Semua'||r.upt===uptFilter)&&(docFilter==='Semua'||(docFilter==='Lengkap'?complete(r):!complete(r)))&&[r.patient,r.register,r.hospital,r.diagnosis,r.upt].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),[rows,yearFilter,monthFilter,uptFilter,docFilter,query]);
+  const periodRows=rows.filter(r=>(yearFilter==='Semua'||(r.date||'').startsWith(yearFilter+'-'))&&(monthFilter==='Semua'||r.month===monthFilter));
+  const dashboardRows=periodRows.filter(r=>(r.patient||'').toLowerCase().includes(dashboardName.toLowerCase()));
   const monthTotals=MONTHS.map(m=>({m,n:dashboardRows.filter(r=>r.month===m).length}));
   const uptTotals=uptList.map(u=>({u,n:dashboardRows.filter(r=>r.upt===u).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
   const set=(k,v)=>setDraft(d=>({...d,[k]:v}));
@@ -86,8 +88,6 @@ export default function App() {
   const importCsv=e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=csvParse(String(reader.result));const mapped=parsed.map((o,i)=>({ ...EMPTY,id:crypto.randomUUID(),month:(o.month||o.bulan||EMPTY.month).toUpperCase(),upt:o.upt||o.nama_upt||'',count:Number(o.count||o.jumlah_rujukan||1),patient:o.patient||o.nama_pasien||o.wbp||'',register:o.register||'',caseInfo:o.caseinfo||o.perkara||'',sex:o.sex||'L',age:o.age||'',legal:o.legal||o.status_hukum||'Narapidana',diagnosis:o.diagnosis||o.diagnosa||'',date:o.date||o.tanggal||'',territory:o.territory||o.wilayah||'Dalam Kota',type:o.type||o.jenis||'Rujukan Terencana',hospital:o.hospital||o.rs_rujukan||'',letter:o.letter||o.no_surat||'',link:o.link||'',status:o.status||'Rawat Jalan',notes:o.notes||o.keterangan||'',returnStatus:o.returnStatus||'Masih di RS',returnDate:o.returnDate||''})).filter(r=>r.patient&&r.upt);setRows(rs=>[...rs,...mapped]);setNotice(mapped.length+' baris berhasil diimpor.');}catch{setNotice('File CSV tidak dapat dibaca. Periksa formatnya.');}};reader.readAsText(f);e.target.value='';};
   const navTo=id=>{setPage(id);setSidebarOpen(false);};
   const title= NAV.find(n=>n.id===page)?.label||'Dashboard';
-  const periodRows=rows.filter(r=>(yearFilter==='Semua'||(r.date||'').startsWith(yearFilter+'-'))&&(monthFilter==='Semua'||r.month===monthFilter));
-  const dashboardRows=periodRows.filter(r=>(r.patient||'').toLowerCase().includes(dashboardName.toLowerCase()));
   const monthName=m=>({JAN:'Januari',FEB:'Februari',MAR:'Maret',APR:'April',MEI:'Mei',JUN:'Juni',JUL:'Juli',AGT:'Agustus',SEP:'September',OKT:'Oktober',NOV:'November',DES:'Desember'}[m]||m);
   const print=()=>window.print();
   const doLogin=()=>{if(loginName.trim().toLowerCase()==='admin'&&loginPass==='admin123'){localStorage.setItem('rujukan_login_v1','true');setLoggedIn(true);}else window.alert('Nama pengguna atau kata sandi tidak sesuai. Untuk demo lokal gunakan admin / admin123.');};
