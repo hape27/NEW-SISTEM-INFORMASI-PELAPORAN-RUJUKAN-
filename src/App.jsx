@@ -44,7 +44,14 @@ function App(){
  function validDraft(d){return !!(d.patient_name?.trim()&&d.diagnosis?.trim()&&d.hospital_name?.trim()&&d.referral_date&&(!kanwil||d.upt));}
  function referralIdentity(r){
   const p=r.payload||{};
-  const values=[r.upt??r.upt_name,r.patient??r.patient_name,r.date??r.referral_date,r.hospital??r.hospital_name,r.diagnosis,r.status??r.service_type,r.register??p.register];
+  const values=[
+   r.upt??r.upt_name,r.patient??r.patient_name,r.register??p.register,
+   r.caseInfo??p.caseInfo,r.sex??p.sex,r.age??p.age,r.legal??p.legal,
+   r.date??r.referral_date,r.status??r.service_type,r.returnStatus??r.return_status,
+   r.returnDate??r.return_date,r.hospital??r.hospital_name,r.diagnosis,
+   r.territory??p.territory,r.referral_type??p.referral_type,
+   r.letter??p.letter,r.link??p.link,r.notes??p.notes
+  ];
   return values.map(v=>String(v??'').normalize('NFKC').trim().replace(/\\s+/g,' ').toLocaleLowerCase('id-ID')).join('|');
  }
  function findIdenticalReferral(candidate,existing){
