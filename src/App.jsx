@@ -56,7 +56,7 @@ function App(){
   if(error){showNotice('Migrasi data lama gagal: '+error.message);setBusy(false);return;}
   const legacyById=new Map(candidates.map((r,i)=>[String(r.id??i),r]));
   const oldDocs=[];
-  for(const saved of inserted||[]){const old=legacyById.get(String(saved.payload?._legacy_id));for(const [category,label] of DOCS){const url=old?.docLinks?.[label];if(typeof url==='string'&&/^https:\/\//i.test(url)){oldDocs.push({referral_id:saved.id,category,drive_url:url,status:'menunggu_verifikasi',uploaded_by:session.user.id});}}}
+  for(const saved of inserted||[]){const old=legacyById.get(String(saved.payload?._legacy_id));for(const [category,label] of DOCS){const legacyLabel=category==='surat_kembali_upt'?'Surat keterangan kembali':category==='dokumen_kematian'?'Dokumen kematian':label;const url=old?.docLinks?.[legacyLabel];if(typeof url==='string'&&/^https:\/\//i.test(url)){oldDocs.push({referral_id:saved.id,category,drive_url:url,status:'menunggu_verifikasi',uploaded_by:session.user.id});}}}
   if(oldDocs.length){const {error:docError}=await supabase.from('referral_documents').insert(oldDocs);if(docError)showNotice('Data rujukan berhasil dimigrasikan, tetapi sebagian tautan dokumen gagal dipindahkan: '+docError.message);}
   await loadData();showNotice((inserted||[]).length+' data rujukan lama berhasil dipindahkan ke database. Data lokal tetap disimpan sebagai cadangan.');setBusy(false);
  }
