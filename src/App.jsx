@@ -65,13 +65,16 @@ function App(){
    const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];const records=XLSX.utils.sheet_to_json(ws,{defval:''});
    const normalized=records.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[String(k).trim().toLowerCase(),v])));
    const get=(r,...keys)=>{for(const k of keys){const v=r[k.toLowerCase()];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';};
-   const seen=new Set(rows.map(r=>[r.upt,r.patient,r.date,r.register||''].join('|').toLowerCase()));\n    const payloads=normalized.map(r=>{
+   const seen=new Set(rows.map(r=>[r.upt,r.patient,r.date,r.register||''].join('|').toLowerCase()));
+   const payloads=normalized.map(r=>{
     const upt=kanwil?String(get(r,'Nama UPT','UPT','Unit Pelaksana Teknis')).trim():profile.upt_name;
     const patient=String(get(r,'Nama WBP atau Pasien','Nama WBP / Pasien','Nama WBP/Pasien','Nama Pasien','WBP','Pasien')).trim();
     const date=excelDate(get(r,'Tanggal Rujukan','Tanggal','Tanggal Rujukan Pasien'));
     const returnText=String(get(r,'Status keberadaan pasien','Status Keberadaan','Status Pasien')).toLowerCase();
     const returnStatus=returnText.includes('meninggal')?'Meninggal Dunia':returnText.includes('kembali')?'Sudah kembali ke UPT':'Masih di RS';
     if(!upt||!patient||!date)return null;
+    const register=String(get(r,'Nomor Register','No Register','Register')).trim();
+    const uniqueKey=[upt,patient,date,register].join('|').toLowerCase();if(seen.has(uniqueKey))return null;seen.add(uniqueKey);
     return {created_by:session.user.id,upt_name:upt,patient_name:patient,referral_date:date,service_type:String(get(r,'Status Pelayanan','Jenis Pelayanan')).toLowerCase().includes('inap')?'Rawat Inap':'Rawat Jalan',return_status:returnStatus,return_date:excelDate(get(r,'Tanggal kembali','Tanggal Kembali ke UPT'))||null,hospital_name:String(get(r,'Rumah Sakit Rujukan','Rumah Sakit','RS Rujukan'))||null,diagnosis:String(get(r,'Diagnosis','Diagnosa'))||null,payload:{source:'excel_import',source_file:file.name,register,caseInfo:String(get(r,'Perkara atau Pasal','Perkara','Pasal')),sex:String(get(r,'Jenis Kelamin','JK')),age:String(get(r,'Usia','Umur')),legal:String(get(r,'Status Hukum','Status WBP')),territory:String(get(r,'Wilayah Rujukan','Wilayah')),referral_type:String(get(r,'Jenis Rujukan')),letter:String(get(r,'Nomor Surat Rujukan','Nomor Surat')),link:String(get(r,'Tautan Dokumen','Link Dokumen')),notes:String(get(r,'Keterangan','Catatan'))}};
    }).filter(Boolean);
    if(!payloads.length){showNotice('Tidak ada data baru untuk diimpor. Periksa kolom wajib atau pastikan data belum pernah diimpor.');return;}
