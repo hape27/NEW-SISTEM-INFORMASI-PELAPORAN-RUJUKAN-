@@ -225,3 +225,19 @@
 
 /* Penanda kolom wajib diisi */
 .field>span .required-mark{display:inline-block!important;color:#dc2626!important;font-size:16px!important;font-weight:900!important;font-style:normal!important;line-height:1!important;margin-left:5px!important;vertical-align:middle!important;opacity:1!important;visibility:visible!important}
+
+/* Pusat notifikasi */
+.notification-btn{position:relative;gap:8px!important;min-width:108px}
+.notification-btn.active{border-color:#b9cbd9;background:#edf4f8;color:#174768}
+.notification-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#bd4b43;color:#fff;font-size:10px;font-weight:800;line-height:1}
+.notification-list{display:flex;flex-direction:column;gap:10px}
+.notification-item{display:flex;align-items:center;gap:14px;padding:15px 16px;border:1px solid #e7edf2;border-radius:10px;background:#fff}
+.notification-symbol{width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:grid;place-items:center;background:#fff4df;color:#a36d1e}
+.notification-item.info .notification-symbol{background:#eaf3fb;color:#28658e}
+.notification-item.danger .notification-symbol{background:#fff0ef;color:#b74740}
+.notification-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.notification-copy b{font-size:12px;color:#263d51}
+.notification-copy strong{font-size:11px;color:#536b80}
+.notification-copy span{font-size:10px;color:#81909e;line-height:1.5}
+.notification-item .btn{flex:0 0 auto}
+@media(max-width:700px){.notification-btn{min-width:38px;padding:0 9px!important}.notification-btn>span{display:none}.notification-item{align-items:flex-start;gap:9px;padding:12px}.notification-item .btn{align-self:center}.notification-copy span{font-size:9px}}
