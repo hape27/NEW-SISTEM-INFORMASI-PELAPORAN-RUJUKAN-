@@ -29,3 +29,20 @@ with check (
       and p.upt_name = upt_name
   )
 );
+
+-- Kanwil may create referrals on behalf of UPT during controlled legacy-data migration.
+drop policy if exists "kanwil create referrals" on public.referrals;
+create policy "kanwil create referrals" on public.referrals
+for insert to authenticated
+with check (public.is_kanwil_verifier() and created_by = auth.uid());
+
+-- Kanwil may register existing HTTPS document links during legacy-data migration.
+drop policy if exists "kanwil register legacy documents" on public.referral_documents;
+create policy "kanwil register legacy documents" on public.referral_documents
+for insert to authenticated
+with check (
+  public.is_kanwil_verifier()
+  and drive_url is not null
+  and drive_url ~ '^https://'
+  and status = 'menunggu_verifikasi'
+);
