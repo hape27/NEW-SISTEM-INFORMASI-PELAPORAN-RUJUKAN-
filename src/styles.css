@@ -252,3 +252,12 @@
 .btn.danger{background:#fff5f5;color:#a94343;border:1px solid #efd6d6}
 .btn.danger:hover{background:#fceaea}
 @media(max-width:720px){.account-create-form .form-grid{grid-template-columns:1fr}}
+
+
+/* Per-account permission editor */
+.permission-editor{margin-top:8px;min-width:220px;border:1px solid #dbe3ee;border-radius:10px;padding:9px;background:#f8fafc}
+.permission-editor summary{cursor:pointer;font-size:12px;font-weight:700;color:#1e3a5f;list-style-position:inside}
+.permission-options{display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0}
+.permission-options label{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#334155;line-height:1.4}
+.permission-options input{margin:2px 0 0;accent-color:#1d4ed8}
+.permission-editor .btn{margin-top:4px}
