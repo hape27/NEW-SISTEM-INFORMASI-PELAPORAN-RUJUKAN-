@@ -48,7 +48,7 @@ function App(){
   if(!Array.isArray(legacy)||!legacy.length){showNotice('Tidak ditemukan data lama pada browser ini.');return;}
   const key=r=>[r.upt||'',r.patient||'',r.date||''].join('|').toLowerCase();
   const existing=new Set(rows.map(key));
-  const candidates=legacy.filter(r=>r&&r.upt&&r.patient&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date||'')&&!existing.has(key(r)));
+  const candidates=legacy.filter(r=>r&&r.upt&&r.patient&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')&&!existing.has(key(r)));
   if(!candidates.length){showNotice('Tidak ada data baru untuk diimpor. Data yang sama sudah ada atau data lama belum lengkap.');return;}
   setBusy(true);
   const payloads=candidates.map((r,i)=>({created_by:session.user.id,upt_name:r.upt,patient_name:r.patient,referral_date:r.date,service_type:r.status==='Rawat Inap'?'Rawat Inap':'Rawat Jalan',return_status:r.returnStatus==='Sudah kembali ke Lapas/Rutan'?'Sudah kembali ke UPT':r.returnStatus==='Meninggal Dunia'?'Meninggal Dunia':'Masih di RS',return_date:r.returnDate||null,hospital_name:r.hospital||null,diagnosis:r.diagnosis||null,payload:{...r,_legacy_id:String(r.id??i)}}));
@@ -56,7 +56,7 @@ function App(){
   if(error){showNotice('Migrasi data lama gagal: '+error.message);setBusy(false);return;}
   const legacyById=new Map(candidates.map((r,i)=>[String(r.id??i),r]));
   const oldDocs=[];
-  for(const saved of inserted||[]){const old=legacyById.get(String(saved.payload?._legacy_id));for(const [category,label] of DOCS){const url=old?.docLinks?.[label];if(typeof url==='string'&&/^https:\\/\\//i.test(url)){oldDocs.push({referral_id:saved.id,category,drive_url:url,status:'menunggu_verifikasi',uploaded_by:session.user.id});}}}
+  for(const saved of inserted||[]){const old=legacyById.get(String(saved.payload?._legacy_id));for(const [category,label] of DOCS){const url=old?.docLinks?.[label];if(typeof url==='string'&&/^https:\/\//i.test(url)){oldDocs.push({referral_id:saved.id,category,drive_url:url,status:'menunggu_verifikasi',uploaded_by:session.user.id});}}}
   if(oldDocs.length){const {error:docError}=await supabase.from('referral_documents').insert(oldDocs);if(docError)showNotice('Data rujukan berhasil dimigrasikan, tetapi sebagian tautan dokumen gagal dipindahkan: '+docError.message);}
   await loadData();showNotice((inserted||[]).length+' data rujukan lama berhasil dipindahkan ke database. Data lokal tetap disimpan sebagai cadangan.');setBusy(false);
  }
