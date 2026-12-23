@@ -90,7 +90,7 @@ function App(){
     const serviceText=String(get(r,'Status Pelayanan','Jenis Pelayanan')).toLowerCase();
     return {created_by:session.user.id,upt_name:upt,patient_name:patient,referral_date:date,service_type:serviceText.includes('inap')?'Rawat Inap':'Rawat Jalan',return_status:returnStatus,return_date:excelDate(get(r,'Tanggal Kembali','Tanggal Kembali ke UPT'))||null,hospital_name:String(get(r,'Rumah Sakit Rujukan','Rumah Sakit','RS Rujukan')).trim()||null,diagnosis:String(get(r,'Diagnosis','Diagnosa')).trim()||null,payload:{source:'excel_import',source_file:file.name,register,caseInfo:String(get(r,'Perkara / Pasal','Perkara atau Pasal','Perkara','Pasal')),sex:String(get(r,'Jenis Kelamin','JK')),age:String(get(r,'Usia','Umur')),legal:String(get(r,'Status Hukum','Status WBP')),territory:String(get(r,'Wilayah Rujukan','Wilayah')),referral_type:String(get(r,'Jenis Rujukan')),letter:String(get(r,'Nomor Surat Laporan','Nomor Surat Rujukan','Nomor Surat')),link:String(get(r,'Link Laporan','Tautan Dokumen','Link Dokumen')),notes:String(get(r,'Keterangan','Catatan'))}};
    }).filter(Boolean);
-   if(!payloads.length){showNotice('Tidak ada data yang dapat diimpor. Periksa kolom wajib: Nama WBP / Pasien, Tanggal Rujukan'+(kanwil+', dan Nama UPT.':'')+' Baris kosong atau duplikat dilewati: '+skipped+'.');return;}
+   if(!payloads.length){showNotice('Tidak ada data yang dapat diimpor. Periksa kolom wajib: Nama WBP / Pasien, Tanggal Rujukan'+(kanwil ? ', dan Nama UPT.' : '')+' Baris kosong atau duplikat dilewati: '+skipped+'.');return;}
    const {error}=await supabase.from('referrals').insert(payloads);
    if(error){showNotice('Impor gagal ('+error.code+'): '+error.message);return;}
    await loadData();
